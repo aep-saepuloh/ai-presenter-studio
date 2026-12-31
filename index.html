@@ -1,0 +1,35 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Presenter Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10151e;color:#edf3ff;font:16px system-ui}main{max-width:760px;margin:auto;padding:16px}h1{font-size:24px;margin:8px 0}p{color:#b7c5d9} .stage{border:1px solid #34445c;border-radius:18px;overflow:hidden;background:#192c45}svg{width:100%;display:block;max-height:48vh}button,input{font:inherit}button{border:0;border-radius:12px;padding:13px 16px;background:#3978e8;color:white;cursor:pointer}button:disabled{opacity:.5}.controls{display:grid;gap:10px;margin:16px 0}.panel{background:#202b3b;border-radius:14px;padding:14px;margin:12px 0}input[type=range]{width:100%}input[type=file]{max-width:100%}#status{color:#a8c9ff;font-size:14px}#eyes{transform-origin:200px 137px;animation:blink 5s infinite}@keyframes blink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.1)}}#head{transform-origin:200px 200px;animation:idle 4s ease-in-out infinite}@keyframes idle{50%{transform:rotate(1.5deg)}} 
+</style><main><h1>AI Presenter Studio</h1><p>Studio presenter • versi demo</p>
+<div class="stage"><svg viewBox="0 0 400 310" role="img" aria-label="Presenter ilustrasi di studio">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#123b65"/><stop offset="1" stop-color="#101b32"/></linearGradient><linearGradient id="skin"><stop stop-color="#c58c69"/><stop offset=".5" stop-color="#f3c5a1"/><stop offset="1" stop-color="#ce9573"/></linearGradient><linearGradient id="suit"><stop stop-color="#172437"/><stop offset=".5" stop-color="#344c68"/><stop offset="1" stop-color="#142338"/></linearGradient></defs>
+<rect width="400" height="310" fill="url(#bg)"/><g fill="none" stroke="#4485b4" opacity=".45"><path d="M0 55H400M0 220H400M30 0V310M370 0V310"/><circle cx="200" cy="130" r="105"/></g>
+<text x="15" y="24" fill="#9ac9ff" font-size="11" font-family="sans-serif">PRESENTER STUDIO</text>
+<path d="M60 310L73 257Q80 229 151 212L172 195H228L249 212Q320 229 327 257L340 310Z" fill="url(#suit)"/>
+<path d="M173 185H227V220L200 244 173 220Z" fill="url(#skin)"/><path d="M166 211L200 238 234 211 222 310H178Z" fill="#e9f1fb"/><path d="M194 239L206 239 212 253 204 263 214 310H186L196 263 188 253Z" fill="#215da3"/><path d="M151 212L174 204 187 310 139 247 151 239 137 231Z M249 212L226 204 213 310 261 247 249 239 263 231Z" fill="#405673"/>
+<g id="head"><ellipse cx="141" cy="143" rx="12" ry="19" fill="#d79b79"/><ellipse cx="259" cy="143" rx="12" ry="19" fill="#d79b79"/>
+<path d="M140 100Q140 53 200 53Q260 53 260 100L254 163Q247 196 219 209Q200 218 181 209Q153 196 146 163Z" fill="url(#skin)"/>
+<path d="M139 129Q123 73 153 53Q179 31 219 41Q265 45 267 83L259 128 249 100Q232 95 223 78Q194 101 151 100Z" fill="#24232a"/>
+<path d="M156 119Q170 111 184 119M216 119Q230 111 244 119" stroke="#49352e" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g id="eyes"><ellipse cx="171" cy="137" rx="15" ry="8" fill="#fff"/><ellipse cx="229" cy="137" rx="15" ry="8" fill="#fff"/><g fill="#49372d"><circle cx="171" cy="137" r="6"/><circle cx="229" cy="137" r="6"/></g><g fill="#16191e"><circle cx="171" cy="137" r="3"/><circle cx="229" cy="137" r="3"/></g><g fill="white"><circle cx="173" cy="135" r="1.5"/><circle cx="231" cy="135" r="1.5"/></g></g>
+<path d="M199 139L191 161Q199 166 207 161" fill="none" stroke="#b5795d" stroke-width="2" stroke-linecap="round"/>
+<ellipse id="mouth" cx="200" cy="182" rx="17" ry="3" fill="#703d39" stroke="#aa635d" stroke-width="2"/>
+</g><rect y="289" width="400" height="21" fill="#10263e" opacity=".85"/><text x="12" y="304" fill="#bcd9ff" font-size="10">LIVE STUDIO</text></svg></div>
+<div class="panel"><div id="status">Siap. Tekan mulai mikrofon.</div><div class="controls"><button id="mic">🎙 Mulai mikrofon</button><button id="stop" disabled>■ Berhenti</button></div><label>Kepekaan mulut <span id="val">1.5</span></label><input id="sens" type="range" min="0.5" max="4" step="0.1" value="1.5"></div>
+<div class="panel"><b>Putar audio dengan lip-sync</b><p>Pilih rekaman suara dari HP.</p><input id="file" type="file" accept="audio/*"><audio id="audio" controls style="width:100%;margin-top:12px"></audio></div>
+<p>Demo ini menggunakan ilustrasi 2D dan volume suara untuk gerakan mulut, bukan viseme A I U E O atau model VRM 3D. Mikrofon memerlukan HTTPS dan izin browser.</p></main>
+<script>
+const $=id=>document.getElementById(id), mouth=$('mouth'), audio=$('audio');
+let ctx,analyser,stream,source,frame,mode='',mediaSource,url;
+function context(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();return ctx}
+function reset(){cancelAnimationFrame(frame);if(source){try{source.disconnect()}catch(e){}source=null}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}mode='';mouth.setAttribute('ry',3);mouth.setAttribute('rx',17);$('stop').disabled=true;$('mic').disabled=false;$('mic').textContent='🎙 Mulai mikrofon'}
+function animate(){if(!mode)return;let a=new Uint8Array(analyser.fftSize);analyser.getByteTimeDomainData(a);let v=0;for(let x of a)v+=((x-128)/128)**2;v=Math.sqrt(v/a.length);let open=Math.min(14,Math.max(2,(v-.012)*105*Number($('sens').value)));mouth.setAttribute('ry',open);mouth.setAttribute('rx',17-open*.22);frame=requestAnimationFrame(animate)}
+function start(node,kind){let c=context();analyser=c.createAnalyser();analyser.fftSize=1024;node.connect(analyser);source=node;mode=kind;$('stop').disabled=false;animate()}
+$('sens').oninput=()=>$('val').textContent=$('sens').value;
+$('mic').onclick=async()=>{try{audio.pause();reset();if(!navigator.mediaDevices?.getUserMedia)throw Error('Buka melalui HTTPS agar mikrofon tersedia.');await context().resume();stream=await navigator.mediaDevices.getUserMedia({audio:true});start(ctx.createMediaStreamSource(stream),'mic');$('mic').disabled=true;$('status').textContent='Mikrofon aktif. Silakan bicara.'}catch(e){reset();$('status').textContent='Mikrofon gagal: '+e.message}};
+$('stop').onclick=()=>{audio.pause();reset();$('status').textContent='Dihentikan.'};
+$('file').onchange=()=>{let f=$('file').files[0];if(!f)return;reset();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);audio.src=url;$('status').textContent='Audio siap. Tekan play.'};
+audio.onplay=async()=>{try{reset();let c=context();await c.resume();if(!mediaSource){mediaSource=c.createMediaElementSource(audio);mediaSource.connect(c.destination)}start(mediaSource,'audio');$('status').textContent='Memutar audio dengan lip-sync.'}catch(e){$('status').textContent='Audio gagal: '+e.message}};
+audio.onpause=()=>{if(mode==='audio'){reset();$('status').textContent='Audio dijeda.'}};
+</script></html>
